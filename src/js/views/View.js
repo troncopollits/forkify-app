@@ -14,9 +14,6 @@ export default class View {
 
   //   Método para actualizar solo la parte de los ingredientes y no tener que recargar todos los elementos y relentizar la app.
   update(data) {
-    if (!data || (Array.isArray(data) && data.length === 0))
-      return this.renderError();
-
     this._data = data;
     const newMarkup = this._generateMarkup();
 
