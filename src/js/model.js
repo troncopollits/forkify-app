@@ -1,7 +1,8 @@
 // El model.js es el archivo que tiene que ver con todo lo relacionado con la data(información)
 import { async } from "regenerator-runtime";
 import { API_URL, RES_PER_PAGE, KEY } from "./config";
-import { getJSON, sendJSON } from "./helpers";
+// import { AJAX, sendJSON } from "./helpers";
+import { AJAX } from "./helpers";
 
 // Lo que hacemos en este modelo es cambiar el estado de la constante state
 export const state = {
@@ -34,7 +35,7 @@ const createRecipeObject = function (data) {
 
 export const loadRecipe = async function (id) {
   try {
-    const data = await getJSON(`${API_URL}/${id}`);
+    const data = await AJAX(`${API_URL}/${id}`);
 
     state.recipe = createRecipeObject(data);
 
@@ -51,7 +52,7 @@ export const loadRecipe = async function (id) {
 export const loadSearchResults = async function (query) {
   try {
     state.search.query = query;
-    const data = await getJSON(`${API_URL}?search=${query}`);
+    const data = await AJAX(`${API_URL}?search=${query}`);
 
     state.search.results = data.data.recipes.map((rec) => {
       return {
@@ -148,7 +149,7 @@ export const uploadRecipe = async function (newRecipe) {
       ingredients,
     };
 
-    const data = await sendJSON(`${API_URL}?key=${KEY}`, recipe);
+    const data = await AJAX(`${API_URL}?key=${KEY}`, recipe);
     state.recipe = createRecipeObject(data);
     addBookmark(state.recipe);
   } catch (err) {
