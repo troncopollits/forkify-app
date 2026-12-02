@@ -114,4 +114,4 @@ const init = function () {
 
 init();
 
-console.log(state.bookmarks);
+console.log(`Prueba`, state.bookmarks);
