@@ -1,7 +1,7 @@
 // El model.js es el archivo que tiene que ver con todo lo relacionado con la data(información)
 import { async } from "regenerator-runtime";
-import { API_URL, RES_PER_PAGE } from "./config";
-import { getJSON } from "./helpers";
+import { API_URL, RES_PER_PAGE, KEY } from "./config";
+import { getJSON, sendJSON } from "./helpers";
 
 // Lo que hacemos en este modelo es cambiar el estado de la constante state
 export const state = {
@@ -15,28 +15,32 @@ export const state = {
   bookmarks: [],
 };
 
+const createRecipeObject = function (data) {
+  const { recipe } = data.data;
+
+  return {
+    id: recipe.id,
+    title: recipe.title,
+    publisher: recipe.publisher,
+    sourceUrl: recipe.source_url,
+    image: recipe.image_url,
+    servings: recipe.servings,
+    cookingTime: recipe.cooking_time,
+    ingredients: recipe.ingredients,
+    // Si el primer recipe.key es un valor erróneo es decir no existe, no ocurre nada. Pero por contra si el valor es correcto, se executa y retorna el key: recipe.key de dentro del {} y eso devuelve un objeto que nosotros con el spread operator destructuramos.
+    ...(recipe.key && { key: recipe.key }),
+  };
+};
+
 export const loadRecipe = async function (id) {
   try {
     const data = await getJSON(`${API_URL}/${id}`);
-    // console.log(res, data);
 
-    const { recipe } = data.data;
-
-    state.recipe = {
-      id: recipe.id,
-      title: recipe.title,
-      publisher: recipe.publisher,
-      sourceUrl: recipe.source_url,
-      image: recipe.image_url,
-      servings: recipe.servings,
-      cookingTime: recipe.cooking_time,
-      ingredients: recipe.ingredients,
-    };
+    state.recipe = createRecipeObject(data);
 
     if (state.bookmarks.some((bookmark) => bookmark.id === id))
       state.recipe.bookmarked = true;
     else state.recipe.bookmarked = false;
-    // console.log(state.recipe);
   } catch (err) {
     console.error(`${err} 😡😡`);
     throw err;
@@ -143,7 +147,10 @@ export const uploadRecipe = async function (newRecipe) {
       servings: +newRecipe.servings,
       ingredients,
     };
-    console.log(recipe);
+
+    const data = await sendJSON(`${API_URL}?key=${KEY}`, recipe);
+    state.recipe = createRecipeObject(data);
+    addBookmark(state.recipe);
   } catch (err) {
     throw err;
   }

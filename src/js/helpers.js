@@ -22,3 +22,24 @@ export const getJSON = async function (url) {
     throw err; // Super importante esto. Para que la promesa sea verdaderamente rechazada y pase el error a la promesa que hay model.js y salte el error allí, aquí debemos forzar al error con un throw err; Estamos propagando el error
   }
 };
+
+export const sendJSON = async function (url, uploadData) {
+  try {
+    // Del fetch, nace la respuesta y de la respuesta, nace la data
+    const fetchPro = fetch(url, {
+      method: "POST",
+      headers: {
+        "Content-Type": "application/json", // En la solicitud que vamos a enviar va incrustado solo json, de lo contrario la solicitud fallará
+      },
+      body: JSON.stringify(uploadData),
+    });
+
+    const res = await Promise.race([fetchPro, timeout(TIMEOUT_SEC)]);
+    const data = await res.json();
+
+    if (!res.ok) throw new Error(`${data.message} (${res.status})`);
+    return data;
+  } catch (err) {
+    throw err; // Super importante esto. Para que la promesa sea verdaderamente rechazada y pase el error a la promesa que hay en model.js y salte el error allí, aquí debemos forzar al error con un throw err; Estamos propagando el error
+  }
+};
